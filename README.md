@@ -10,18 +10,57 @@ This repository is not actively maintained and is provided as-is. While it may s
 ## 🚀 Project Overview
 
 This repository contains:
-- **Exercises**: Basic Azure AI Agent examples and implementations
+- **Norebooks**: Basic Azure AI Agent examples and implementations
 - **Demo App**: Full-stack chat application with FastAPI backend and React frontend
 - **Reference Materials**: Links to Microsoft learning resources and frameworks
 
 
 ## 📚 Exercises
 
-The `exercises/` directory contains progressive examples:
+The `Notebooks/` directory contains progressive examples organized into two learning tracks:
 
-1. **exercise_1.py** - Basic agent setup and simple Q&A
-2. **exercise_2.py** - Thread management and context persistence
-3. **exercise_2-2.py** - Advanced patterns and use cases
+### 🎯 Day 1: Core Agent Development
+Progressive hands-on exercises building from basic concepts to advanced multi-agent systems:
+
+1. **[Exercise 1: Agent Client Setup](Notebooks/Day1/exercise_1_agent_client.ipynb)**
+   - Initialize Azure AI Agents client
+   - Configure authentication and project connections
+   - Basic client operations and validation
+
+2. **[Exercise 2: First Agent Creation](Notebooks/Day1/exercise_2_first_agent.ipynb)**
+   - Create your first AI agent
+   - Configure agent instructions and behavior
+   - Test basic agent interactions
+
+3. **[Exercise 3: Custom Functions](Notebooks/Day1/exercise_3_custom_function.ipynb)**
+   - Implement custom tools and functions
+   - Integrate external APIs and services
+   - Advanced agent capabilities
+
+4. **[Exercise 4: Multi-Agent Systems](Notebooks/Day1/exercise_4_multi_agent.ipynb)**
+   - Build coordinated multi-agent workflows
+   - Agent orchestration and communication
+   - Complex task delegation patterns
+
+5. **[Exercise 5: Complete Demo Application](Notebooks/Day1/exercise_5_demo_app.ipynb)** 🚀
+   - **Comprehensive multi-agent system implementation**
+   - Specialized agents (DataAgent, CompensationCalculatorAgent)
+   - Orchestrator coordination and chat management
+   - Full-stack integration with testing procedures
+
+### 🎯 Day 2: Production & Evaluation
+Advanced topics for production-ready AI agent systems:
+
+6. **[AI Foundry Evaluations](Notebooks/Day2/AI_Foundry_Evaluations.ipynb)**
+   - Performance evaluation frameworks
+   - Quality metrics and assessment
+   - Automated testing strategies
+
+7. **[AI Foundry Tracing](Notebooks/Day2/AI_Foundry_Tracing.ipynb)**
+   - Monitoring and observability
+   - Debug agent conversations and flows
+   - Production monitoring best practices
+
 
 ## 🎯 Demo Application
 
