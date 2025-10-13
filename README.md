@@ -87,6 +87,8 @@ This project is built using Microsoft's AI Agent framework and learning material
 - [Microsoft Agent Framework](https://github.com/microsoft/agent-framework)
 - [Azure AI Services Documentation](https://docs.microsoft.com/en-us/azure/ai-services/)
 
+https://learn.microsoft.com/en-us/python/api/overview/azure/ai-agents-readme?view=azure-python
+
 
 ## 📝 License
 
