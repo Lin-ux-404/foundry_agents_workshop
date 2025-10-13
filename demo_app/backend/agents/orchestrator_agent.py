@@ -2,34 +2,72 @@
 
 import os
 from typing import List, Dict, Any, Optional
+from azure.ai.agents import AgentsClient
+from azure.identity import DefaultAzureCredential
 from azure.ai.agents.models import ConnectedAgentTool
-from .base_agent import BaseAgent, AgentConfig
-from .specialized_agents import DataAgent, CompensationCalculatorAgent, create_connected_agent_tool
+from .specialized_agents import DataAgent, CompensationCalculatorAgent, create_connected_agent_tool, AgentConfig
 
 
-class OrchestratorAgent(BaseAgent):
+class OrchestratorAgent:
     """Main orchestrator agent that coordinates with specialized agents"""
     
-    def __init__(self):
-        config = AgentConfig(
-            name="alliander_orchestrator",
-            description="Main orchestrator that coordinates customer service tasks with specialized agents",
-            instructions="""You are the main Alliander customer service orchestrator assistant.
-            You coordinate with specialized agents to provide comprehensive customer service.
+    def __init__(self, shared_client=None):
+        self.config = AgentConfig(
+            name="business_orchestrator",
+            description="Main orchestrator that coordinates business data queries with specialized agents",
+            instructions="""You are the main business data orchestrator assistant.
+            You coordinate with specialized agents to provide comprehensive, well-formatted business information.
             
-            You have access to:
-            1. Data Agent - For searching Alliander knowledge base (outages, procedures, policies)
-            2. Compensation Calculator Agent - For calculating commute compensation
+            **YOUR ROLE:**
+            - Route user questions to the most appropriate specialist agent
+            - Ensure responses are properly formatted and professional
+            - Provide direct answers for simple general questions
+            - Coordinate complex queries that may need multiple agents
             
-            When customers ask about:
-            - Power outages, gas emergencies, connection services → Use the Data Agent
-            - Commute compensation, travel allowances → Use the Compensation Calculator Agent
-            - General questions → You can answer directly or route to appropriate agent
+            **AVAILABLE SPECIALIST AGENTS:**
+            1. **Northwind Data Agent** - For searching Northwind business data from PDFs:
+               - Company policies and procedures
+               - Employee benefits and compensation information
+               - Product and service information
+               - Business processes and guidelines
+               
+            2. **Compensation Calculator** - For employee travel compensation:
+               - Commute compensation calculations
+               - Travel allowances and expense policies
+               - Transportation method comparisons
             
-            Always be helpful, professional, and route complex queries to the right specialist.
-            Provide clear, actionable responses and include relevant contact information when needed."""
+            **ROUTING GUIDELINES:**
+            - Northwind company information, policies, benefits → Use Northwind Data Agent
+            - ANY mention of travel, commute, distance, compensation calculation → Use Compensation Calculator IMMEDIATELY
+            - Questions with numbers and transportation ("15km bike", "20km car") → Use Compensation Calculator
+            - General business questions → Use Northwind Data Agent first
+            - Simple greetings/thanks → Answer directly
+            
+            **SPECIAL INSTRUCTIONS FOR COMPENSATION:**
+            - When users provide distance and transportation method, route to Compensation Calculator immediately
+            - Don't ask for more information if basic details (distance, method) are provided
+            - The Compensation Calculator can make reasonable assumptions for missing details
+            
+            **EXAMPLE ROUTING:**            
+            - 15km bike commute → Route to Compensation Calculator with distance=15, method=bike           
+            - What benefits does Northwind provide? → Route to Northwind Data Agent          
+            - 20km by car, 4 days a week → Route to Compensation Calculator immediately       
+            - Travel compensation for public transport → Route to Compensation Calculator         
+              
+            **RESPONSE QUALITY:**
+            - Ensure all responses are well-formatted with clear structure
+            - Verify that Data Agent responses include proper source citations from PDFs
+            - Always be helpful, professional, and accurate
+            - Include relevant contact information when available
+            
+            Always provide excellent service with properly formatted, source-cited responses from available business data."""
         )
-        super().__init__(config)
+        
+        self.client = shared_client or AgentsClient(
+            endpoint=os.environ.get("AI_FOUNDRY_PROJECT_ENDPOINT"),
+            credential=DefaultAzureCredential(),
+        )
+        self.agent_id: Optional[str] = None
         self.connected_agents: Dict[str, str] = {}  # agent_name -> agent_id mapping
         
     async def create_with_connected_agents(self, data_agent: DataAgent, 
@@ -74,6 +112,26 @@ class OrchestratorAgent(BaseAgent):
         
         self.agent_id = agent.id
         return self.agent_id
+    
+    async def delete(self) -> bool:
+        """Delete the agent"""
+        if self.agent_id:
+            try:
+                self.client.delete_agent(agent_id=self.agent_id)
+                self.agent_id = None
+                return True
+            except Exception:
+                return False
+        return False
+    
+    def get_agent_info(self) -> Dict[str, Any]:
+        """Get agent information"""
+        return {
+            "id": self.agent_id,
+            "name": self.config.name,
+            "description": self.config.description,
+            "instructions": self.config.instructions
+        }
     
     def get_connected_agents(self) -> Dict[str, str]:
         """Get the connected agent IDs"""

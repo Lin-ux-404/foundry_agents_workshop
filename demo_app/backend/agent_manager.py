@@ -42,21 +42,21 @@ class AgentManager:
     def data_agent(self):
         """Lazy initialization of data agent"""
         if self._data_agent is None:
-            self._data_agent = DataAgent()
+            self._data_agent = DataAgent(shared_client=self.client)
         return self._data_agent
     
     @property
     def compensation_agent(self):
         """Lazy initialization of compensation agent"""
         if self._compensation_agent is None:
-            self._compensation_agent = CompensationCalculatorAgent()
+            self._compensation_agent = CompensationCalculatorAgent(shared_client=self.client)
         return self._compensation_agent
     
     @property
     def orchestrator(self):
         """Lazy initialization of orchestrator"""
         if self._orchestrator is None:
-            self._orchestrator = OrchestratorAgent()
+            self._orchestrator = OrchestratorAgent(shared_client=self.client)
         return self._orchestrator
         
     async def create_agents(self) -> Dict[str, str]:
