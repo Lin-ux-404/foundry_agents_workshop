@@ -1,6 +1,11 @@
-# Alliander AI Agent Project
+# Foundry Agent Workshop
 
-A collection of Azure AI Agent exercises and a demo chat application showcasing conversational AI capabilities with persistent thread management.
+This repository contains a curated collection of Azure AI Agent exercises along with a demo chat application that showcases the capabilities of conversational AI using the Azure AI Foundry Agents SDK. This repository was created specifically for workshop and educational purposes. It is intended to provide hands-on experience and demonstrate how conversational agents can be built and managed using Azure AI technologies.
+
+## Disclaimer
+
+⚠️ Please note:
+This repository is not actively maintained and is provided as-is. While it may serve as a helpful reference or starting point, it is not intended for production use. Contributions, issues, or feature requests may not be addressed.
 
 ## 🚀 Project Overview
 
@@ -86,8 +91,7 @@ This project is built using Microsoft's AI Agent framework and learning material
 - [Microsoft Learn AI Agents](https://github.com/MicrosoftLearning/mslearn-ai-agents/tree/main)
 - [Microsoft Agent Framework](https://github.com/microsoft/agent-framework)
 - [Azure AI Services Documentation](https://docs.microsoft.com/en-us/azure/ai-services/)
-
-https://learn.microsoft.com/en-us/python/api/overview/azure/ai-agents-readme?view=azure-python
+- [Azure AI Agents client library for Python - version 1.1.0](https://learn.microsoft.com/en-us/python/api/overview/azure/ai-agents-readme?view=azure-python)
 
 
 ## 📝 License
