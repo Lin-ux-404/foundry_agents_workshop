@@ -1,11 +1,35 @@
 # Copyright (c) Microsoft. All rights reserved.
 
+"""
+EXERCISE: Specialized Agents Implementation
+==========================================
+
+In this exercise, you will implement two specialized AI agents:
+1. DataAgent - Retrieves data from PDF documents using Azure AI Search
+2. CompensationCalculatorAgent - Calculates travel compensation based on Dutch regulations
+
+Learning Objectives:
+- Understand how to create specialized AI agents with specific capabilities
+- Learn to integrate Azure AI Search with agents for document retrieval
+- Implement agent lifecycle management (create, delete, get info)
+- Work with agent tools and resources
+- Create connected agent tools for orchestration
+
+Instructions:
+1. Complete the TODO sections below
+2. Implement the missing methods for both agents
+3. Test your implementation using the provided structure
+4. Pay attention to error handling and resource management
+"""
+
 import os
-from typing import Optional, Dict, Any, List
+from typing import Optional, Dict, Any
 from azure.ai.agents import AgentsClient
 from azure.identity import DefaultAzureCredential
-from azure.ai.agents.models import AzureAISearchTool, AzureAISearchQueryType, ConnectedAgentTool, FunctionTool, ToolSet
+from azure.ai.agents.models import AzureAISearchTool, AzureAISearchQueryType, ConnectedAgentTool
 from pydantic import BaseModel
+from config.compensation_agent_prompt import COMPENSATION_CALCULATOR_PROMPT
+from config.data_agent_prompt import DATA_AGENT_PROMPT
 
 
 class AgentConfig(BaseModel):
@@ -17,50 +41,25 @@ class AgentConfig(BaseModel):
 
 
 class DataAgent:
-    """Agent that uses Azure AI Search to retrieve Northwind data from PDF files"""
+    """
+    TODO: Implement a specialized agent for data retrieval
+    
+    This agent should:
+    - Use Azure AI Search to retrieve data from PDF documents
+    - Search through Northwind business data
+    - Handle search queries and return relevant information
+    
+    Key components to implement:
+    - Agent initialization with proper configuration
+    - Azure AI Search tool setup
+    - Agent creation and lifecycle management
+    """
     
     def __init__(self, shared_client=None):
         self.config = AgentConfig(
             name="northwind_data_agent",
             description="Searches Northwind business data from PDF documents",
-            instructions="""You are a Northwind business data specialist with access to PDF documents containing Northwind company information.
-            
-            **YOUR DATA ACCESS:**
-            - You have access to PDF files containing Northwind business data
-            - This includes information about Northwind products, services, policies, and procedures
-            - The data is indexed and searchable through Azure AI Search
-            
-            **FORMATTING REQUIREMENTS:**
-            - Use clear headings and bullet points for better readability
-            - Structure information logically with proper spacing
-            - Use **bold** for important information like key facts and figures
-            - Use numbered lists for step-by-step procedures
-            
-            **CONTENT REQUIREMENTS:**
-            - Always search the PDF document index thoroughly before responding
-            - Provide accurate information from the Northwind PDF sources
-            - Be specific about which documents or sections you're referencing
-            - If information is not available in your PDF sources, clearly state this
-            
-            **SOURCE CITATION:**
-            - At the end of each response, include a "**Sources:**" section
-            - List all PDF documents or sections you referenced
-            - If multiple sources were used, number them clearly
-            - Example format: "**Sources:** [1] Northwind Benefits Guide (PDF), [2] Employee Handbook Section 3.2"
-            
-            **TOPICS YOU CAN HELP WITH:**
-            - Northwind company policies and procedures
-            - Employee benefits and compensation
-            - Product information and services
-            - Business processes and guidelines
-            - Any other information contained in the Northwind PDF documents
-            
-            **LIMITATIONS:**
-            - You only have access to Northwind PDF documents in your index
-            - You cannot provide information outside of these sources
-            - Always clarify when information is not available in your sources
-            
-            Always be professional, helpful, and ensure responses are well-formatted with proper source citations."""
+            instructions=DATA_AGENT_PROMPT
         )
         
         self.client = shared_client or AgentsClient(
@@ -70,30 +69,33 @@ class DataAgent:
         self.agent_id: Optional[str] = None
         
     async def create(self) -> str:
-        """Create the data agent with Azure AI Search tool"""
-        if self.agent_id:
-            return self.agent_id
-            
-        # Setup Azure AI Search tool with enhanced configuration
-        search_tool = AzureAISearchTool(
-            index_connection_id=os.environ.get("AZURE_AI_CONNECTION_ID"),
-            index_name=os.environ.get("AI_SEARCH_INDEX_NAME"),
-            query_type=AzureAISearchQueryType.SIMPLE,
-            top_k=5,
-            filter=""
-        )
+        """
+        TODO: Create the data agent with Azure AI Search capabilities
         
-        # Create the agent with search tool
-        agent = self.client.create_agent(
-            model=self.config.model_deployment_name or os.environ.get("MODEL_DEPLOYMENT_NAME"),
-            name=self.config.name,
-            instructions=self.config.instructions,
-            tools=search_tool.definitions,
-            tool_resources=search_tool.resources
-        )
+        Instructions:
+        1. Check if agent already exists (return existing agent_id if it does)
         
-        self.agent_id = agent.id
-        return self.agent_id
+        2. Set up Azure AI Search tool with:
+           - index_connection_id from AZURE_AI_CONNECTION_ID env var
+           - index_name from AI_SEARCH_INDEX_NAME env var  
+           - query_type: AzureAISearchQueryType.SIMPLE
+           - top_k: 5 (return top 5 search results)
+           - filter: "" (empty filter)
+        
+        3. Create the agent using client.create_agent() with:
+           - model from MODEL_DEPLOYMENT_NAME env var (or config override)
+           - name from config
+           - instructions from config
+           - tools from search_tool.definitions
+           - tool_resources from search_tool.resources
+        
+        4. Store and return the agent.id
+        
+        Returns:
+            str: The created agent ID
+        """
+        # TODO: Implement agent creation logic here
+        pass
     
     async def delete(self) -> bool:
         """Delete the agent"""
@@ -107,80 +109,75 @@ class DataAgent:
         return False
     
     def get_agent_info(self) -> Dict[str, Any]:
-        """Get agent information"""
-        return {
-            "id": self.agent_id,
-            "name": self.config.name,
-            "description": self.config.description,
-            "instructions": self.config.instructions
-        }
+        """
+        TODO: Return agent information dictionary
+        
+        Instructions:
+        Return a dictionary containing:
+        - "id": self.agent_id
+        - "name": self.config.name  
+        - "description": self.config.description
+        - "instructions": self.config.instructions
+        
+        Returns:
+            Dict[str, Any]: Agent information dictionary
+        """
+        # TODO: Implement info retrieval here
+        pass
 
 
 class CompensationCalculatorAgent:
-    """Agent that calculates commute compensation"""
+    """
+    TODO: Implement a specialized agent for compensation calculations
+    
+    This agent should:
+    - Calculate travel compensation based on Dutch regulations
+    - Handle different transportation methods (car, bike, public transport, motorcycle)
+    - Process distance and calculate appropriate compensation
+    
+    Key components to implement:
+    - Agent initialization with compensation-specific configuration
+    - Agent creation without additional tools (uses prompt-based calculations)
+    - Proper lifecycle management
+    """
     
     def __init__(self, shared_client=None):
-        self.config = AgentConfig(
-            name="compensation_calculator_agent", 
-            description="Calculates travel compensation. Just provide distance and transportation method (car, bike, public transport, motorcycle).",
-            instructions="""You are a commute compensation calculator specialist.
-            
-            **IMPORTANT:** When users ask about travel compensation, immediately try to calculate it with the information they provide. Make reasonable assumptions if some details are missing.
-            
-            **YOUR CAPABILITIES:**
-            - Use the calculate_commute_compensation function to compute travel compensation
-            - Provide detailed breakdowns of compensation calculations
-            - Explain Dutch travel compensation regulations
-            
-            **HOW TO HANDLE REQUESTS:**
-            1. **Extract Information:** Look for distance, transportation method, and frequency in the user's message
-            2. **Make Reasonable Assumptions:** If some details are missing:
-               - Default to 5 days per week for frequency
-               - Default to 'car' if transportation method not specified
-               - Default to current fuel price (€1.75/liter)
-            3. **Calculate Immediately:** Use the function with available/assumed information
-            4. **Present Results Clearly:** Show the calculation with assumptions made
-            
-            **RESPONSE FORMAT:**
-            - **Calculation Summary** (key amounts in bold)
-            - **Assumptions Made** (if any)
-            - **Detailed Breakdown** (methodology)
-            - **Next Steps** (how to claim, documentation needed)
-            
-            **EXAMPLES:**
-            - "15km, bike" → Calculate with distance=15, method=bike, days=5
-            - "20km commute by car" → Calculate with distance=20, method=car, days=5
-            
-            Always use the calculate_commute_compensation function when users ask about travel compensation. Be helpful and calculate immediately rather than asking for more information unless absolutely necessary."""
-        )
+        """
+        TODO: Initialize the CompensationCalculatorAgent
         
-        self.client = shared_client or AgentsClient(
-            endpoint=os.environ.get("AI_FOUNDRY_PROJECT_ENDPOINT"),
-            credential=DefaultAzureCredential(),
-        )
-        self.agent_id: Optional[str] = None
+        Instructions:
+        1. Create an AgentConfig with:
+           - name: "compensation_calculator_agent"
+           - description: "Calculates travel compensation based on distance and transportation method (car, bike, public transport, motorcycle)."
+           - instructions: COMPENSATION_CALCULATOR_PROMPT (imported at top)
+        
+        2. Set up the Azure AI client (same pattern as DataAgent)
+        
+        3. Initialize agent_id as None
+        """
+        # TODO: Implement initialization logic here
+        pass
     
     async def create(self) -> str:
-        """Create the compensation calculator agent with function tools"""
-        if self.agent_id:
-            return self.agent_id
-            
-        # Setup function tools using ToolSet pattern
-        functions = FunctionTool([self.calculate_commute_compensation])
-        toolset = ToolSet()
-        toolset.add(functions)
-        self.client.enable_auto_function_calls(toolset)
+        """
+        TODO: Create the compensation calculator agent
         
-        # Create the agent with toolset
-        agent = self.client.create_agent(
-            model=self.config.model_deployment_name or os.environ.get("MODEL_DEPLOYMENT_NAME"),
-            name=self.config.name,
-            instructions=self.config.instructions,
-            toolset=toolset
-        )
+        Instructions:
+        1. Check if agent already exists (return existing agent_id if it does)
         
-        self.agent_id = agent.id
-        return self.agent_id
+        2. Create the agent using client.create_agent() with:
+           - model from MODEL_DEPLOYMENT_NAME env var (or config override)
+           - name from config
+           - instructions from config
+           - NOTE: This agent doesn't need tools - calculations are done via prompt
+        
+        3. Store and return the agent.id
+        
+        Returns:
+            str: The created agent ID
+        """
+        # TODO: Implement agent creation logic here
+        pass
     
     async def delete(self) -> bool:
         """Delete the agent"""
@@ -202,35 +199,7 @@ class CompensationCalculatorAgent:
             "instructions": self.config.instructions
         }
     
-    def calculate_commute_compensation(self, distance_km: float, transportation_method: str) -> str:
-        """
-        Calculate commute compensation based on distance and transportation method.
-        
-        Args:
-            distance_km (float): One-way distance in kilometers
-            transportation_method (str): Transport method (car, bike, public_transport, motorcycle)
-        
-        Returns:
-            str: String with compensation calculation
-        """
-        # Simple rates per km
-        if "car" in transportation_method.lower():
-            rate = 0.21
-        elif "bike" in transportation_method.lower():
-            rate = 0.05
-        elif "public" in transportation_method.lower():
-            rate = 0.80
-        elif "motor" in transportation_method.lower():
-            rate = 0.21
-        else:
-            rate = 0.21  # default to car rate
-        
-        # Calculate daily compensation (round trip)
-        daily_distance = distance_km * 2
-        daily_amount = daily_distance * rate
-        monthly_amount = daily_amount * 22  # 22 working days per month
-        
-        return f"Commute compensation calculation:\n- Distance: {distance_km} km one-way ({daily_distance} km round trip)\n- Transportation: {transportation_method}\n- Rate: €{rate} per km\n- Daily compensation: €{daily_amount:.2f}\n- Monthly compensation: €{monthly_amount:.2f}"
+
 
 
 def create_connected_agent_tool(agent_id: str, name: str, description: str) -> ConnectedAgentTool:

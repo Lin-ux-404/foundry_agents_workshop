@@ -107,53 +107,101 @@ class AgentManager:
         return agents_info
     
     async def chat_with_orchestrator(self, message: str, thread_id: Optional[str] = None) -> Dict[str, Any]:
-        """Chat with the orchestrator agent"""
-        if not self.orchestrator.agent_id:
-            raise ValueError("Orchestrator agent not created. Call create_agents() first.")
+        """
+        TODO: Implement chat functionality with the orchestrator agent
         
-        # Get or create thread
-        if thread_id and thread_id in self.active_threads:
-            thread = self.active_threads[thread_id]
-        else:
-            thread = self.client.threads.create()
-            if thread.id:
-                self.active_threads[thread.id] = thread
+        EXERCISE OBJECTIVE:
+        Learn how to implement a complete chat workflow with Azure AI agents,
+        including thread management, message handling, and response processing.
         
-        # Create message
-        self.client.messages.create(
-            thread_id=thread.id,
-            role=MessageRole.USER,
-            content=message
-        )
+        LEARNING GOALS:
+        - Understand agent conversation threads and their lifecycle
+        - Learn to send messages to agents and process responses
+        - Implement proper error handling for agent interactions
+        - Work with Azure AI Agents messaging API
+        - Handle thread state management for persistent conversations
         
-        # Run the orchestrator
-        run = self.client.runs.create_and_process(
-            thread_id=thread.id, 
-            agent_id=self.orchestrator.agent_id
-        )
+        IMPLEMENTATION STEPS:
         
-        if run.status == "failed":
-            raise RuntimeError(f"Agent run failed: {run.last_error}")
+        Step 1: Validate agent state
+        - Check if self.orchestrator.agent_id exists
+        - If not, raise ValueError with message: "Orchestrator agent not created. Call create_agents() first."
         
-        # Get the latest response
-        messages = self.client.messages.list(
-            thread_id=thread.id, 
-            order=ListSortOrder.DESCENDING
-        )
+        Step 2: Handle thread management
+        - Check if thread_id is provided AND exists in self.active_threads
+        - If yes: Use the existing thread from self.active_threads[thread_id]
+        - If no: Create a new thread using self.client.threads.create()
+        - Store the new thread in self.active_threads using thread.id as key
         
-        agent_response = "No response received"
-        for msg in messages:
-            if msg.role == MessageRole.AGENT and msg.content:
-                content_item = msg.content[0]
-                if content_item.get('type') == 'text' and 'text' in content_item:
-                    agent_response = content_item['text']['value']
-                    break
+        Step 3: Send user message
+        - Use self.client.messages.create() with parameters:
+          * thread_id: thread.id
+          * role: MessageRole.USER
+          * content: message (the parameter passed to this method)
         
-        return {
-            "response": agent_response,
-            "thread_id": thread.id,
-            "run_status": run.status
-        }
+        Step 4: Execute agent run
+        - Use self.client.runs.create_and_process() with parameters:
+          * thread_id: thread.id
+          * agent_id: self.orchestrator.agent_id
+        - Store the result in a variable called 'run'
+        
+        Step 5: Handle run failures
+        - Check if run.status == "failed"
+        - If failed, raise RuntimeError with message: f"Agent run failed: {run.last_error}"
+        
+        Step 6: Retrieve agent response
+        - Use self.client.messages.list() with parameters:
+          * thread_id: thread.id
+          * order: ListSortOrder.DESCENDING (to get newest messages first)
+        - Initialize agent_response = "No response received"
+        - Loop through messages to find the first agent response:
+          * Check if msg.role == MessageRole.AGENT
+          * Check if msg.content exists
+          * Get first content item: content_item = msg.content[0]
+          * Check if content_item.get('type') == 'text' and 'text' in content_item
+          * If valid, extract: agent_response = content_item['text']['value']
+          * Break out of loop once found
+        
+        Step 7: Return structured response
+        - Return a dictionary with:
+          * "response": agent_response
+          * "thread_id": thread.id
+          * "run_status": run.status
+        
+        Args:
+            message (str): The user message to send to the orchestrator
+            thread_id (Optional[str]): Existing thread ID for conversation continuity
+            
+        Returns:
+            Dict[str, Any]: Response containing agent reply, thread ID, and run status
+            
+        Raises:
+            ValueError: If orchestrator agent not created
+            RuntimeError: If agent run fails
+        """
+        
+        # TODO: Step 1 - Validate that the orchestrator agent has been created
+        # Hint: Check if self.orchestrator.agent_id exists, raise ValueError if not
+        
+        # TODO: Step 2 - Handle thread management (get existing or create new)
+        # Hint: Check thread_id and self.active_threads, use self.client.threads.create() for new threads
+        
+        # TODO: Step 3 - Send the user message to the thread
+        # Hint: Use self.client.messages.create() with correct parameters
+        
+        # TODO: Step 4 - Execute the agent run
+        # Hint: Use self.client.runs.create_and_process() with thread_id and agent_id
+        
+        # TODO: Step 5 - Check for run failures and handle errors
+        # Hint: Check run.status and raise RuntimeError if failed
+        
+        # TODO: Step 6 - Retrieve and parse the agent's response
+        # Hint: Use self.client.messages.list(), loop through to find agent response
+        
+        # TODO: Step 7 - Return the structured response dictionary
+        # Hint: Return dict with "response", "thread_id", and "run_status" keys
+        
+        pass  # Remove this line when you implement the method
     
     async def clear_thread(self, thread_id: str) -> bool:
         """Clear a specific thread"""
