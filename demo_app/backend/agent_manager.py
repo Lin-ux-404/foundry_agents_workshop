@@ -114,13 +114,6 @@ class AgentManager:
         Learn how to implement a complete chat workflow with Azure AI agents,
         including thread management, message handling, and response processing.
         
-        LEARNING GOALS:
-        - Understand agent conversation threads and their lifecycle
-        - Learn to send messages to agents and process responses
-        - Implement proper error handling for agent interactions
-        - Work with Azure AI Agents messaging API
-        - Handle thread state management for persistent conversations
-        
         IMPLEMENTATION STEPS:
         
         Step 1: Validate agent state
