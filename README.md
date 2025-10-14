@@ -10,7 +10,7 @@ This repository is not actively maintained and is provided as-is. While it may s
 ## 🚀 Project Overview
 
 This repository contains:
-- **Norebooks**: Basic Azure AI Agent examples and implementations
+- **Notebooks**: Basic Azure AI Agent examples and implementations
 - **Demo App**: Full-stack chat application with FastAPI backend and React frontend
 - **Reference Materials**: Links to Microsoft learning resources and frameworks
 
@@ -84,7 +84,7 @@ TBA
 1. **Set up environment variables:**
    ```bash
    # Copy the sample environment file
-   cp .env.example .env
+   cp .env.sample .env
    ```
 
 2. **Edit the `.env` file with your Azure credentials:**
