@@ -48,18 +48,18 @@ Progressive hands-on exercises building from basic concepts to advanced multi-ag
    - Orchestrator coordination and chat management
    - Full-stack integration with testing procedures
 
-### 🎯 Day 2: Production & Evaluation
-Advanced topics for production-ready AI agent systems:
-
-6. **[AI Foundry Evaluations](Notebooks/Day2/AI_Foundry_Evaluations.ipynb)**
+6. **[Exercise 6: Tracing in Foundry](Notebooks/Day2/AI_Foundry_Evaluations.ipynb)**
    - Performance evaluation frameworks
    - Quality metrics and assessment
    - Automated testing strategies
 
-7. **[AI Foundry Tracing](Notebooks/Day2/AI_Foundry_Tracing.ipynb)**
+7. **[Exercise 7: Model Evaluations in Foundry](Notebooks/Day2/AI_Foundry_Tracing.ipynb)**
    - Monitoring and observability
    - Debug agent conversations and flows
    - Production monitoring best practices
+
+### 🎯 Day 2: Production & Evaluation
+TBA
 
 
 ## 🎯 Demo Application
