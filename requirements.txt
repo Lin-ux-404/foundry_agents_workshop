@@ -1,7 +1,7 @@
-agent-framework==1.0.0b251007
-azure-identity==1.25.1
+agent-framework
+azure-identity
 azure-ai-agents
-asyncio==4.0.0
-python-dotenv==1.0.0
-fastapi==0.118.2
-uvicorn[standard]==0.24.0
+asyncio
+python-dotenv
+fastapi
+uvicorn[standard]
