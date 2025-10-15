@@ -79,6 +79,29 @@ TBA
 - Azure CLI (`az login` required)
 - Azure AI project credentials
 
+##### Azure Setup
+- Deploy a **Foundry Resource** in Sweden
+- Deploy an **AI Search Resource** with basic tier
+- Deploy a **Storage Account Resource** 
+
+In each service setup the following roles:
+
+**Foundry Resource**
+- Give the AI Search Resource *Cognitive Services OpenAI User*
+
+**Storage Account**
+- Create a blob container
+- Upload the files from the data folder
+- Grant the AI search resource the *Storage Blob Data Reader*
+- Grant the AI Search Resource *Cognitive Services OpenAI User*
+
+**AI Search**
+- Index the files inside the blob container
+
+Then inside the Foundry project
+- Add the AI Search Resource to the connected resources of the project
+- Add Application Insights to the connected resources of the project
+
 #### Setting up your environment
 
 1. **Set up environment variables:**
