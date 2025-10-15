@@ -47,28 +47,6 @@ This challenge will guide you through configuring and testing content filters us
 
 6. **Test the changes** by running prompts through the model and observing the impact of the filters.
 
-### Filter specific words or patterns
-
-:bulb: **Blocklists** can be used to create a custom filter to block a specific word or phrase that you believe should be filtered in your application.
-
-7. Return to the **Safety + security** tab, then on the resulting screen, click the Blocklists (Preview) tab.
-
-    <img src="images/ch06img4.png" alt="aoai-filter-deployment-list" width="60%"/>
-
-8. Click **Create blocklist**, then enter a name & description *(optional)*.
-9. After you are returned to the list, click the newly created blocklist to access the term list.
-
-    <img src="images/ch06img5.png" alt="aoai-filter-name" width="60%"/>
-
-    - Proceed to add a term you would like to be excluded. You could use a random test word like "unicorn", or something more realistic—like "social security number."
-    - It also supports using regex to generically filter input that matches a predefined pattern.
-
-### Integrating Filters into Your Workflow
-
-- Consider how these filters could be integrated into your broader AI application or workflow.
-- Think about scenarios where custom filters might be essential for maintaining ethical standards. Keep these in mind when developing with AI solutions in the future.
-
-:bulb: The OpenAI Service will thrown an exception sometimes when your user's request is rejected due to content safety filters. You can trap and handle that exception and handle it to let the user know why they didn't get a response. :bulb:
 
 
 ## Success Criteria
