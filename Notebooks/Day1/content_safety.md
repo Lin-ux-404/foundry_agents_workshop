@@ -27,33 +27,36 @@ This challenge will guide you through configuring and testing content filters us
 
 ### Adjust Filter Settings
 
-1. Navigate to the "**Safety + Security**" tab at the lower left.
-1. Click "**Create content filter**", then enter a name for your new filter.
+1. Navigate to the "**Guardrails + Controls**" tab at the lower left.
+2. Select "Content Filters"
+   <img width="877" height="677" alt="image" src="https://github.com/user-attachments/assets/0458ea70-befa-41e7-9ad9-bb22b7f031ef" />
+
+3. Click "**Create content filter**", then enter a name for your new filter.
 
     <img src="images/ch06img1.png" alt="aoai-filter-name" width="60%"/>
 
-1. Experiment with the threshold sliders for filtering out offensive language or specific categories of content.
+4. Experiment with the threshold sliders for filtering out offensive language or specific categories of content.
 
     <img src="images/ch06img2.png" alt="aoai-filter-sliders" width="60%"/>
 
     - The first screen of sliders controls the "**input filter**", meaning the content a user enters into the prompt.
     - The subsequent screen of sliders controls the "**output filter**", which is applied to content returned from the LLM.
-1. On the final page, you will be presented with a list of existing model deployments that your content policy can be applied to. Select the row that matches the model in your program's app configuration, then click next. If prompted, click "Replace" to replace the existing default content filtering policy.
+5. On the final page, you will be presented with a list of existing model deployments that your content policy can be applied to. Select the row that matches the model in your program's app configuration, then click next. If prompted, click "Replace" to replace the existing default content filtering policy.
 
     <img src="images/ch06img3.png" alt="aoai-filter-deployment-list" width="60%"/>
 
-1. **Test the changes** by running prompts through the model and observing the impact of the filters.
+6. **Test the changes** by running prompts through the model and observing the impact of the filters.
 
 ### Filter specific words or patterns
 
 :bulb: **Blocklists** can be used to create a custom filter to block a specific word or phrase that you believe should be filtered in your application.
 
-1. Return to the **Safety + security** tab, then on the resulting screen, click the Blocklists (Preview) tab.
+7. Return to the **Safety + security** tab, then on the resulting screen, click the Blocklists (Preview) tab.
 
     <img src="images/ch06img4.png" alt="aoai-filter-deployment-list" width="60%"/>
 
-1. Click **Create blocklist**, then enter a name & description *(optional)*.
-1. After you are returned to the list, click the newly created blocklist to access the term list.
+8. Click **Create blocklist**, then enter a name & description *(optional)*.
+9. After you are returned to the list, click the newly created blocklist to access the term list.
 
     <img src="images/ch06img5.png" alt="aoai-filter-name" width="60%"/>
 
