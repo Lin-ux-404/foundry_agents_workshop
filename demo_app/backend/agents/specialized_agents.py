@@ -1,27 +1,5 @@
 # Copyright (c) Microsoft. All rights reserved.
 
-"""
-EXERCISE: Specialized Agents Implementation
-==========================================
-
-In this exercise, you will implement two specialized AI agents:
-1. DataAgent - Retrieves data from PDF documents using Azure AI Search
-2. CompensationCalculatorAgent - Calculates travel compensation based on Dutch regulations
-
-Learning Objectives:
-- Understand how to create specialized AI agents with specific capabilities
-- Learn to integrate Azure AI Search with agents for document retrieval
-- Implement agent lifecycle management (create, delete, get info)
-- Work with agent tools and resources
-- Create connected agent tools for orchestration
-
-Instructions:
-1. Complete the TODO sections below
-2. Implement the missing methods for both agents
-3. Test your implementation using the provided structure
-4. Pay attention to error handling and resource management
-"""
-
 import os
 from typing import Optional, Dict, Any
 from azure.ai.agents import AgentsClient
@@ -41,19 +19,7 @@ class AgentConfig(BaseModel):
 
 
 class DataAgent:
-    """
-    TODO: Implement a specialized agent for data retrieval
-    
-    This agent should:
-    - Use Azure AI Search to retrieve data from PDF documents
-    - Search through Northwind business data
-    - Handle search queries and return relevant information
-    
-    Key components to implement:
-    - Agent initialization with proper configuration
-    - Azure AI Search tool setup
-    - Agent creation and lifecycle management
-    """
+    """Agent that uses Azure AI Search to retrieve Northwind data from PDF files"""
     
     def __init__(self, shared_client=None):
         self.config = AgentConfig(
@@ -69,33 +35,30 @@ class DataAgent:
         self.agent_id: Optional[str] = None
         
     async def create(self) -> str:
-        """
-        TODO: Create the data agent with Azure AI Search capabilities
+        """Create the data agent with Azure AI Search tool"""
+        if self.agent_id:
+            return self.agent_id
+            
+        # Setup Azure AI Search tool with enhanced configuration
+        search_tool = AzureAISearchTool(
+            index_connection_id=os.environ.get("AZURE_AI_CONNECTION_ID"),
+            index_name=os.environ.get("AI_SEARCH_INDEX_NAME"),
+            query_type=AzureAISearchQueryType.SIMPLE,
+            top_k=5,
+            filter=""
+        )
         
-        Instructions:
-        1. Check if agent already exists (return existing agent_id if it does)
+        # Create the agent with search tool
+        agent = self.client.create_agent(
+            model=self.config.model_deployment_name or os.environ.get("MODEL_DEPLOYMENT_NAME"),
+            name=self.config.name,
+            instructions=self.config.instructions,
+            tools=search_tool.definitions,
+            tool_resources=search_tool.resources
+        )
         
-        2. Set up Azure AI Search tool with:
-           - index_connection_id from AZURE_AI_CONNECTION_ID env var
-           - index_name from AI_SEARCH_INDEX_NAME env var  
-           - query_type: AzureAISearchQueryType.SIMPLE
-           - top_k: 5 (return top 5 search results)
-           - filter: "" (empty filter)
-        
-        3. Create the agent using client.create_agent() with:
-           - model from MODEL_DEPLOYMENT_NAME env var (or config override)
-           - name from config
-           - instructions from config
-           - tools from search_tool.definitions
-           - tool_resources from search_tool.resources
-        
-        4. Store and return the agent.id
-        
-        Returns:
-            str: The created agent ID
-        """
-        # TODO: Implement agent creation logic here
-        pass
+        self.agent_id = agent.id
+        return self.agent_id
     
     async def delete(self) -> bool:
         """Delete the agent"""
@@ -109,75 +72,45 @@ class DataAgent:
         return False
     
     def get_agent_info(self) -> Dict[str, Any]:
-        """
-        TODO: Return agent information dictionary
-        
-        Instructions:
-        Return a dictionary containing:
-        - "id": self.agent_id
-        - "name": self.config.name  
-        - "description": self.config.description
-        - "instructions": self.config.instructions
-        
-        Returns:
-            Dict[str, Any]: Agent information dictionary
-        """
-        # TODO: Implement info retrieval here
-        pass
+        """Get agent information"""
+        return {
+            "id": self.agent_id,
+            "name": self.config.name,
+            "description": self.config.description,
+            "instructions": self.config.instructions
+        }
 
 
 class CompensationCalculatorAgent:
-    """
-    TODO: Implement a specialized agent for compensation calculations
-    
-    This agent should:
-    - Calculate travel compensation based on Dutch regulations
-    - Handle different transportation methods (car, bike, public transport, motorcycle)
-    - Process distance and calculate appropriate compensation
-    
-    Key components to implement:
-    - Agent initialization with compensation-specific configuration
-    - Agent creation without additional tools (uses prompt-based calculations)
-    - Proper lifecycle management
-    """
+    """Agent that calculates commute compensation based on Dutch regulations"""
     
     def __init__(self, shared_client=None):
-        """
-        TODO: Initialize the CompensationCalculatorAgent
+        self.config = AgentConfig(
+            name="compensation_calculator_agent", 
+            description="Calculates travel compensation based on distance and transportation method (car, bike, public transport, motorcycle).",
+            instructions=COMPENSATION_CALCULATOR_PROMPT
+        )
         
-        Instructions:
-        1. Create an AgentConfig with:
-           - name: "compensation_calculator_agent"
-           - description: "Calculates travel compensation based on distance and transportation method (car, bike, public transport, motorcycle)."
-           - instructions: COMPENSATION_CALCULATOR_PROMPT (imported at top)
-        
-        2. Set up the Azure AI client (same pattern as DataAgent)
-        
-        3. Initialize agent_id as None
-        """
-        # TODO: Implement initialization logic here
-        pass
+        self.client = shared_client or AgentsClient(
+            endpoint=os.environ.get("AI_FOUNDRY_PROJECT_ENDPOINT"),
+            credential=DefaultAzureCredential(),
+        )
+        self.agent_id: Optional[str] = None
     
     async def create(self) -> str:
-        """
-        TODO: Create the compensation calculator agent
+        """Create the compensation calculator agent"""
+        if self.agent_id:
+            return self.agent_id
+            
+        # Create the agent without any tools - calculations are done in prompt
+        agent = self.client.create_agent(
+            model=self.config.model_deployment_name or os.environ.get("MODEL_DEPLOYMENT_NAME"),
+            name=self.config.name,
+            instructions=self.config.instructions
+        )
         
-        Instructions:
-        1. Check if agent already exists (return existing agent_id if it does)
-        
-        2. Create the agent using client.create_agent() with:
-           - model from MODEL_DEPLOYMENT_NAME env var (or config override)
-           - name from config
-           - instructions from config
-           - NOTE: This agent doesn't need tools - calculations are done via prompt
-        
-        3. Store and return the agent.id
-        
-        Returns:
-            str: The created agent ID
-        """
-        # TODO: Implement agent creation logic here
-        pass
+        self.agent_id = agent.id
+        return self.agent_id
     
     async def delete(self) -> bool:
         """Delete the agent"""
